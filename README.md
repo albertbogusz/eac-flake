@@ -38,7 +38,9 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 
    Then turn Secure Boot **on** in your firmware settings if it isn't already.
 
-4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L149)) to restart straight into it. This is your same system, but booted with the signed kernel (with the required security settings) and the EAC service enabled. Once you're in the entry, protected games should launch.
+4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L149)) to restart straight into it. This is your same system, but booted with the signed kernel (with the required security settings) and the EAC service enabled.
+
+5. Once in the entry, protected games should launch with a compatible launcher (e.g. using [Heroic Games Launcher](https://search.nixos.org/packages#show=heroic) or [Epic Games Launcher](https://search.nixos.org/packages#show=epic-games-launcher) from Nixpkgs).
 
 > [!NOTE]
 >
