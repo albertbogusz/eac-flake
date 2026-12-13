@@ -1,0 +1,32 @@
+name: Update sources
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: codeberg-tiny
+    steps:
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@v7
+
+      - name: Repin Epic's and CachyOS's binaries
+        run: |
+          set -o pipefail
+          bash update.sh | tee "$RUNNER_TEMP/changes"
+
+      - name: Commit
+        env:
+          PGP_PRIVATE_KEY: ${{ secrets.PGP_PRIVATE_KEY }}
+        run: |
+          git add sources.json
+          git diff --staged --quiet && exit 0
+          git config user.name "Albert Bogusz [bot]"
+          git config user.email "bot@bogusz.co.uk"
+          echo "$PGP_PRIVATE_KEY" | gpg --batch --import
+          git config user.signingkey 17B0E0189EE8964FF6AE0C2F39BC6A95E4325482!
+          git config commit.gpgsign true
+          git commit -m "sources: Update" -m "$(cat "$RUNNER_TEMP/changes")"
+          git push
