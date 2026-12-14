@@ -111,7 +111,7 @@ The overlay is optional and not needed for the module options to work.
 
 ## Updating
 
-All downloads are locked to exact versions and hashes in [`sources.json`](sources.json), and a [daily workflow](.forgejo/workflows/update.yaml#L5) updates them automatically by running [`update.sh`](update.sh). Older CachyOS packages are fetched from [archive.cachyos.org](https://archive.cachyos.org) if they've been removed from the main mirrors. Epic doesn't offer versioned downloads or an archive, so the EAC binary is pinned by hash only: if Epic replaces it, builds that need to download it again fail with a hash mismatch until the next update. To update by hand:
+All downloads are locked to exact versions and hashes in [`sources.json`](sources.json), and a [daily workflow](.forgejo/workflows/update.yaml#L5) updates them automatically by running [`update.sh`](update.sh). Older CachyOS packages are fetched from [archive.cachyos.org](https://archive.cachyos.org) if they've been removed from the main mirrors. Epic doesn't offer versioned downloads or an archive, so the EAC binary is pinned by hash only: if Epic replaces it and this repo isn't updated yet, builds that need to download it again fail with a hash mismatch until the next update. If a game asks for to set up the service (cancel the prompt) or your rebuild hits that error for `easyanticheat_eos_setup`, update to this flake's latest commit and rebuild. To update by hand:
 
 ```sh
 nix run .#update
