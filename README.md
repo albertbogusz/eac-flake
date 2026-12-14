@@ -13,11 +13,27 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
    };
    ```
 
+   > [!WARNING]
+   > The official Nix package doesn't support Git's SHA-256 object format yet ([#9980](https://github.com/NixOS/nix/issues/9980)), which this repo uses. Until fixed, either use [Lix](https://lix.systems/install) 2.97+ or fetch a tarball instead of an input:
+   >
+   > ```nix
+   > let
+   >   eac-flake = builtins.fetchTarball {
+   >     url = "https://codeberg.org/bogusz/eac-flake/archive/<REPLACE_WITH_COMMIT_SHA>.tar.gz";
+   >     sha256 = ""; # fill in after first rebuild
+   >   };
+   > in
+   > ```
+   >
+   > Use the latest commit SHA (get with `git ls-remote https://codeberg.org/bogusz/eac-flake main`) in the URL. Rebuild, and copy the expected hash from the hash mismatch error into `sha256`.
+
 2. Import the module, allow the unfree `easyanticheat-eos` package, and enable the boot entry creation:
 
    ```nix
    {
-     imports = [ inputs.eac-flake.nixosModules.default ];
+     imports = [
+       inputs.eac-flake.nixosModules.default # or `"${eac-flake}/modules"` if using tarball
+     ];
 
      # or use `nixpkgs.config.allowUnfree`
      nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "easyanticheat-eos";
@@ -75,7 +91,9 @@ This flake also provides an overlay. If you want the [packaged binaries](package
 
 ```nix
 {
-  nixpkgs.overlays = [ inputs.eac-flake.overlays.default ];
+  nixpkgs.overlays = [
+    inputs.eac-flake.overlays.default # or `(final: _: import "${eac-flake}/packages" final)` if using tarball
+  ];
 }
 ```
 
