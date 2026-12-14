@@ -51,7 +51,7 @@
     ],
     "version": "7.3.8-1"
   },
-  "systemd-boot-cachyos-signed-bin": {
+  "systemd-boot-cachyos-eac-bin": {
     "sha256": "5553a8bf9a99c9d92414414e9914fb035608aebf009c379af0d367257aadfca6",
     "urls": [
       "https://cdn77.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst",

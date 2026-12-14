@@ -6,7 +6,7 @@
   lib,
 }:
 stdenvNoCC.mkDerivation {
-  pname = "systemd-boot-cachyos-signed-bin";
+  pname = "systemd-boot-cachyos-eac-bin";
   inherit version src;
 
   nativeBuildInputs = [ zstd ];

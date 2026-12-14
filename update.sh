@@ -66,7 +66,7 @@ old=$(jq -c . sources.json 2>/dev/null || echo '{}')
     cachyos x86_64_v3/cachyos-v3 linux-cachyos-eac linux-cachyos-eac-x86_64-v3-bin
     cachyos x86_64_v3/cachyos-v3 linux-cachyos-eac-headers linux-cachyos-eac-x86_64-v3-bin-headers
     cachyos x86_64/cachyos cachyos-eac-signing-key
-    cachyos x86_64/cachyos systemd-boot-cachyos-signed systemd-boot-cachyos-signed-bin
+    cachyos x86_64/cachyos systemd-boot-cachyos-signed systemd-boot-cachyos-eac-bin
 } | jq -s -S add >"$tmp/sources.json"
 
 mv "$tmp/sources.json" sources.json
