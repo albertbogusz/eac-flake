@@ -206,7 +206,7 @@ in
             "EFI/nixos-eac/bzImage.efi" = "${toplevel}/kernel";
             "EFI/nixos-eac/initrd.efi" = "${toplevel}/initrd";
             "EFI/nixos-eac/systemd-bootx64.efi" =
-              "${eacPackages.systemd-boot-cachyos-signed}/systemd-bootx64.efi";
+              "${eacPackages.systemd-boot-cachyos-signed-bin}/systemd-bootx64.efi";
 
             "loader/entries/${entry}" = pkgs.writeText entry ''
               title ${label}

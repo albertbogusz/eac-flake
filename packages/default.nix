@@ -22,16 +22,16 @@ let
     );
 
   package = name: build ./${name}.nix name { };
-  kernel = name: build ./linux-cachyos-eac.nix name { headers = fetch "${name}-headers"; };
+  kernel = name: build ./linux-cachyos-eac-bin.nix name { headers = fetch "${name}-headers"; };
 in
 rec {
   easyanticheat-eos = package "easyanticheat-eos";
   cachyos-eac-signing-key = package "cachyos-eac-signing-key";
-  systemd-boot-cachyos-signed = package "systemd-boot-cachyos-signed";
+  systemd-boot-cachyos-signed-bin = package "systemd-boot-cachyos-signed-bin";
 
-  linux-cachyos-eac = kernel "linux-cachyos-eac";
-  linuxPackages_cachyos-eac = linuxPackagesFor linux-cachyos-eac;
+  linux-cachyos-eac-bin = kernel "linux-cachyos-eac-bin";
+  linuxPackages_cachyos-eac = linuxPackagesFor linux-cachyos-eac-bin;
 
-  linux-cachyos-eac-x86_64-v3 = kernel "linux-cachyos-eac-x86_64-v3";
-  linuxPackages_cachyos-eac-x86_64-v3 = linuxPackagesFor linux-cachyos-eac-x86_64-v3;
+  linux-cachyos-eac-x86_64-v3-bin = kernel "linux-cachyos-eac-x86_64-v3-bin";
+  linuxPackages_cachyos-eac-x86_64-v3 = linuxPackagesFor linux-cachyos-eac-x86_64-v3-bin;
 }

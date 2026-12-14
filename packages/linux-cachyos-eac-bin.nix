@@ -15,7 +15,7 @@ let
   modDirVersion = "${version}-cachyos-eac";
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "linux-cachyos-eac";
+  pname = "linux-cachyos-eac-bin";
   inherit version src;
 
   outputs = [
