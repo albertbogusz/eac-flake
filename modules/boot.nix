@@ -133,6 +133,11 @@ in
             setup_mode=false
             sbctl status --json | jq -e .setup_mode > /dev/null && setup_mode=true
 
+            if ! $setup_mode && [[ $(sbctl list-enrolled-keys) == *'CachyOS EAC CA'* ]]; then
+              echo "CachyOS's key is already enrolled"
+              exit 0
+            fi
+
             if [ ! -d /var/lib/sbctl/keys ]; then
               if $setup_mode; then
                 sbctl create-keys
