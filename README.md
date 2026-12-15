@@ -61,7 +61,7 @@ Under `boot.eac`:
 | Option   | What it does                                        | Default  |
 | -------- | --------------------------------------------------- | -------- |
 | `enable` | Add the EAC boot entry                              | `false`  |
-| `kernel` | `x86_64` or `x86_64-v3`                             | `x86_64` |
+| `kernel` | `x86_64`, `x86_64-v3`, `x86_64-v4` or `znver4`      | `x86_64` |
 | `config` | Extra NixOS options that apply only to the EAC boot | `{ }`    |
 
 Under `services.easyanticheat-eos`:
@@ -74,7 +74,7 @@ Under `services.easyanticheat-eos`:
 
 ## Packages
 
-This flake also provides an overlay. If you want the [packaged binaries](packages/default.nix) in your `pkgs` (e.g. `linuxPackages_cachyos-eac` and `linuxPackages_cachyos-eac-x86_64-v3`), add it to your NixOS configuration:
+This flake also provides an overlay. If you want the [packaged binaries](packages/default.nix) in your `pkgs` (e.g. `linuxPackages_cachyos-eac` or `linuxPackages_cachyos-eac-x86_64-v3`), add it to your NixOS configuration:
 
 ```nix
 {

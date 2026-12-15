@@ -24,6 +24,8 @@ let
             {
               x86_64 = linuxPackages_cachyos-eac;
               x86_64-v3 = linuxPackages_cachyos-eac-x86_64-v3;
+              x86_64-v4 = linuxPackages_cachyos-eac-x86_64-v4;
+              znver4 = linuxPackages_cachyos-eac-znver4;
             }
             .${cfg.kernel}
           );
@@ -68,9 +70,11 @@ in
       type = lib.types.enum [
         "x86_64"
         "x86_64-v3"
+        "x86_64-v4"
+        "znver4"
       ];
       default = "x86_64";
-      description = "Which build of CachyOS's EAC kernel to boot.";
+      description = "Which build of CachyOS's EAC kernel to boot. Non-`x86_64` needs a supporting CPU.";
     };
 
     config = lib.mkOption {

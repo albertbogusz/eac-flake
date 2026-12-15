@@ -34,4 +34,10 @@ rec {
 
   linux-cachyos-eac-x86_64-v3-bin = kernel "linux-cachyos-eac-x86_64-v3-bin";
   linuxPackages_cachyos-eac-x86_64-v3 = linuxPackagesFor linux-cachyos-eac-x86_64-v3-bin;
+
+  linux-cachyos-eac-x86_64-v4-bin = kernel "linux-cachyos-eac-x86_64-v4-bin";
+  linuxPackages_cachyos-eac-x86_64-v4 = linuxPackagesFor linux-cachyos-eac-x86_64-v4-bin;
+
+  linux-cachyos-eac-znver4-bin = kernel "linux-cachyos-eac-znver4-bin";
+  linuxPackages_cachyos-eac-znver4 = linuxPackagesFor linux-cachyos-eac-znver4-bin;
 }
