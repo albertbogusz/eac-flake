@@ -52,7 +52,13 @@ let
     }
   '';
 
-  installCA = "install -Dm644 ${eacPackages.cachyos-eac-signing-key}/cachyos-eac-ca.der /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der";
+  installCA = ''
+    install -Dm644 ${eacPackages.cachyos-eac-signing-key}/cachyos-eac-ca.der /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der
+
+    # kernel marks these immutable on every boot and sbctl refuses to enroll until they aren't
+    # some may not exist (e.g. no PK in Setup Mode), sbctl's own check catches any real failure
+    chattr -i /sys/firmware/efi/efivars/{PK,KEK,db}-* 2>/dev/null || true
+  '';
 in
 {
   options.boot.eac = {
@@ -118,6 +124,7 @@ in
 
           runtimeInputs = with pkgs; [
             coreutils
+            e2fsprogs
             jq
             sbctl
           ];
@@ -175,6 +182,7 @@ in
 
             runtimeInputs = with pkgs; [
               coreutils
+              e2fsprogs
               sbctl
             ];
 
