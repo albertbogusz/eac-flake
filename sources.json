@@ -51,6 +51,42 @@
     ],
     "version": "7.3.8-1"
   },
+  "linux-cachyos-eac-x86_64-v4-bin": {
+    "sha256": "f343e40de67f1f01df0cf0b6966980abaff3bb9db46adac9332f5203b279557f",
+    "urls": [
+      "https://cdn77.cachyos.org/repo/x86_64_v4/cachyos-v4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64_v4/cachyos-v4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos-v4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst"
+    ],
+    "version": "7.3.8-1"
+  },
+  "linux-cachyos-eac-x86_64-v4-bin-headers": {
+    "sha256": "6e5b6d9557696b0265adb85d952d5f40bbd257aeaf3d7f96da9cb169b938801c",
+    "urls": [
+      "https://cdn77.cachyos.org/repo/x86_64_v4/cachyos-v4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64_v4/cachyos-v4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos-v4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst"
+    ],
+    "version": "7.3.8-1"
+  },
+  "linux-cachyos-eac-znver4-bin": {
+    "sha256": "a43171781803bd6509de573f74816ad925d3d8469fb8a5438fe3a45b15445cd3",
+    "urls": [
+      "https://cdn77.cachyos.org/repo/x86_64_v4/cachyos-znver4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64_v4/cachyos-znver4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos-znver4/linux-cachyos-eac-7.3.8-1-x86_64.pkg.tar.zst"
+    ],
+    "version": "7.3.8-1"
+  },
+  "linux-cachyos-eac-znver4-bin-headers": {
+    "sha256": "b8c905ad0d43f306a07de6e192c4a4a23f5a477bd01c2a7d228101d1e52f0b66",
+    "urls": [
+      "https://cdn77.cachyos.org/repo/x86_64_v4/cachyos-znver4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64_v4/cachyos-znver4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos-znver4/linux-cachyos-eac-headers-7.3.8-1-x86_64.pkg.tar.zst"
+    ],
+    "version": "7.3.8-1"
+  },
   "systemd-boot-cachyos-eac-bin": {
     "sha256": "5553a8bf9a99c9d92414414e9914fb035608aebf009c379af0d367257aadfca6",
     "urls": [
