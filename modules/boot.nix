@@ -136,6 +136,26 @@ in
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
       system.switch.inhibitors.easyanticheat-eos = lib.boolToString cfg.isEacSystem;
+
+      environment.systemPackages = [
+        (pkgs.writeShellApplication {
+          name = "eac-reboot";
+
+          runtimeInputs = with pkgs; [
+            efibootmgr
+            gnused
+            systemd
+          ];
+
+          text = ''
+            ${bootNum}
+            num=$(boot_num)
+            [ -n "$num" ] || { echo "no '${label}' firmware entry" >&2; exit 1; }
+            efibootmgr --quiet --bootnext "$num"
+            systemctl reboot
+          '';
+        })
+      ];
     })
 
     (lib.mkIf (cfg.enable && !cfg.isEacSystem) {
@@ -194,23 +214,6 @@ in
             else
               sbctl enroll-keys --append --partial db --custom "$@"
             fi
-          '';
-        })
-        (pkgs.writeShellApplication {
-          name = "eac-reboot";
-
-          runtimeInputs = with pkgs; [
-            efibootmgr
-            gnused
-            systemd
-          ];
-
-          text = ''
-            ${bootNum}
-            num=$(boot_num)
-            [ -n "$num" ] || { echo "no '${label}' firmware entry" >&2; exit 1; }
-            efibootmgr --quiet --bootnext "$num"
-            systemctl reboot
           '';
         })
       ];

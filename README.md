@@ -37,15 +37,15 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 
    - **No `sbctl` keys yet** (`/var/lib/sbctl/keys` doesn't exist): To enroll during the first rebuild, set `boot.loader.limine.secureBoot.autoEnrollKeys.enable = true` and put your firmware into **Setup Mode** before rebuilding. Your keys are enrolled alongside Microsoft's, your hardware maker's, and CachyOS's. This is only tried once and a failure doesn't stop the rebuild, so watch the rebuild output for `sbctl` errors. Then reboot and check that `sbctl status` shows "Setup Mode" as "Disabled". If it didn't work, use the option below.
 
-   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L162)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
+   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L182)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
 
-4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L200)) to restart straight into it.
+4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L142)) to restart straight into it.
 
 5. Once in the entry, protected games should launch with a compatible launcher (e.g. using [Heroic Games Launcher](https://search.nixos.org/packages#show=heroic) or [Epic Games Launcher](https://search.nixos.org/packages#show=epic-games-launcher) from Nixpkgs).
 
 > [!NOTE]
 >
-> - You can't rebuild and switch while booted into the EAC entry. Either boot in your normal entry and rebuild or use `nixos-rebuild boot` within the EAC entry and reboot.
+> - You can't rebuild and switch while booted into the EAC entry. Either boot in your normal entry and rebuild or use `nixos-rebuild boot` within the EAC entry and run `sudo eac-reboot` to come back to the updated EAC entry (a plain reboot goes to Limine).
 > - The EAC service (`easyanticheat_eos.socket` and `easyanticheat_eos.service`) only runs in the EAC boot entry and not in your regular boot. The service only starts when a game connects. Before starting, it records the uid of users who can run protected games in `/var/lib/easyanticheat_eos/authorizedusers/`.
 
 ### How It Boots
