@@ -14,7 +14,6 @@ let
     modules = [
       {
         services.easyanticheat-eos.enable = lib.mkDefault true;
-        security.lsm = [ "lockdown" ];
 
         boot = {
           eac.isEacSystem = true;
@@ -30,13 +29,41 @@ let
             .${cfg.kernel}
           );
 
-          # checked on game startup
-          kernelParams = [
-            "lockdown=integrity"
-            "intel_iommu=on" # harmless on AMD
-            "iommu.passthrough=0"
-            "sysctl.kernel.kexec_load_disabled=1"
-          ];
+          kernelParams = lib.mkOverride 0 (
+            builtins.filter (
+              p:
+              !builtins.elem (builtins.head (lib.splitString "=" p)) [
+                # inherited params that could override/break EAC requirements
+                "lockdown"
+                "lsm"
+                "iommu"
+                "iommu.passthrough"
+                "intel_iommu"
+                "amd_iommu"
+                "module.sig_enforce"
+                "sysctl.kernel.kexec_load_disabled"
+              ]
+            ) (config.boot.kernelParams ++ cfg.kernelParams)
+            ++ [
+              # normally generated from `security.lsm`, but dropped by the filter along with any user-set `lsm=`
+              "lsm=${
+                let
+                  required = [
+                    "lockdown"
+                    "bpf" # goes last like Nixpkgs does, since e.g. AppArmor misbehaves after it
+                  ];
+                in
+                lib.concatStringsSep "," (lib.subtractLists required config.security.lsm ++ required)
+              }"
+            ]
+            ++ [
+              # checked on game startup
+              "intel_iommu=on" # harmless on AMD
+              "iommu.passthrough=0"
+              "lockdown=integrity"
+              "sysctl.kernel.kexec_load_disabled=1"
+            ]
+          );
 
           # unsigned, so lockdown refuses to load them
           extraModulePackages = lib.mkForce [ ];
@@ -77,13 +104,25 @@ in
       description = "Which build of CachyOS's EAC kernel to boot. Non-`x86_64` needs a supporting CPU.";
     };
 
+    kernelParams = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ ];
+      description = ''
+        Extra kernel parameters for the EAC boot entry, on top of this system's `boot.kernelParams`.
+        Ones that break EAC's requirements are omitted.
+      '';
+    };
+
     config = lib.mkOption {
       type = lib.types.deferredModule;
       default = { };
       example = lib.literalExpression ''
         { services.easyanticheat-eos.authorizedUsers = [ "albert" ]; }
       '';
-      description = "Extra configuration for the EAC boot entry.";
+      description = ''
+        Extra configuration for the EAC boot entry. `boot.kernelParams` and `security.lsm` set here
+        have no effect; use `boot.eac.kernelParams` for extra kernel parameters.
+      '';
     };
 
     isEacSystem = lib.mkOption {
@@ -108,10 +147,6 @@ in
         {
           assertion = config.boot.loader.limine.secureBoot.enable;
           message = "boot.eac: EAC requires Secure Boot, so `boot.loader.limine.secureBoot.enable` must be on for Limine to boot with it.";
-        }
-        {
-          assertion = lib.elem "bpf" eacSystem.config.security.lsm;
-          message = "boot.eac: EAC requires the BPF LSM, but `security.lsm` doesn't include bpf.";
         }
         {
           assertion = eacSystem.config.boot.initrd.secrets == { };

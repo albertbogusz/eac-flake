@@ -58,11 +58,12 @@ EAC v2 checks the entire boot chain, not just the kernel, so the bootloader has 
 
 Under `boot.eac`:
 
-| Option   | What it does                                        | Default  |
-| -------- | --------------------------------------------------- | -------- |
-| `enable` | Add the EAC boot entry                              | `false`  |
-| `kernel` | `x86_64`, `x86_64-v3`, `x86_64-v4` or `znver4`      | `x86_64` |
-| `config` | Extra NixOS options that apply only to the EAC boot | `{ }`    |
+| Option         | What it does                                              | Default  |
+| -------------- | --------------------------------------------------------- | -------- |
+| `enable`       | Add the EAC boot entry                                    | `false`  |
+| `kernel`       | `x86_64`, `x86_64-v3`, `x86_64-v4` or `znver4`            | `x86_64` |
+| `kernelParams` | Extra kernel parameters for the EAC boot entry            | `[ ]`    |
+| `config`       | Extra NixOS options that apply only to the EAC boot entry | `{ }`    |
 
 Under `services.easyanticheat-eos`:
 
