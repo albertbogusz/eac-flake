@@ -29,19 +29,17 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
    }
    ```
 
+   Boot entry generation requires the [Limine](https://github.com/Limine-Bootloader/Limine) bootloader with `boot.loader.limine.secureBoot.enable` set to `true`. Kernel modules from `boot.extraModulePackages` aren't available in the EAC entry. This includes the NVIDIA driver's proprietary or open kernel modules.
+
    If you're handling the required boot setup yourself and only want the EAC service, use `services.easyanticheat-eos.enable` instead of `boot.eac.enable` and skip the following steps.
 
-   Boot entry generation requires the [Limine](https://github.com/Limine-Bootloader/Limine) bootloader with `boot.loader.limine.secureBoot.enable` set to `true` and no out-of-tree kernel modules while gaming. Any listed in `boot.extraModulePackages` are left out of the EAC entry as they're not CachyOS-signed. This includes NVIDIA's proprietary or open kernel modules, so NVIDIA GPUs won't work.
-
-3. Set up Secure Boot. EAC v2 requires a key Epic trusts (this flake uses CachyOS's) to be enrolled in your firmware. You also need your own `sbctl` keys: Limine's files are signed with them, and they're what allows CachyOS's key to be added. If you don't have any, the module creates them on the first rebuild (it turns on `boot.loader.limine.secureBoot.autoGenerateKeys` for you). Both need to be enrolled:
+3. Set up Secure Boot. Both CachyOS's key and your own `sbctl` keys need to be enrolled in your firmware. If you don't have `sbctl` keys, the module creates them on the first rebuild.
 
    - **No `sbctl` keys yet** (`/var/lib/sbctl/keys` doesn't exist): To enroll during the first rebuild, set `boot.loader.limine.secureBoot.autoEnrollKeys.enable = true` and put your firmware into **Setup Mode** before rebuilding. Your keys are enrolled alongside Microsoft's, your hardware maker's, and CachyOS's. This is only tried once and a failure doesn't stop the rebuild, so watch the rebuild output for `sbctl` errors. Then reboot and check that `sbctl status` shows "Setup Mode" as "Disabled". If it didn't work, use the option below.
 
-   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L117)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
+   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L162)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
 
-   Then turn Secure Boot **on** in your firmware settings if it isn't already.
-
-4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L149)) to restart straight into it. This is your same system, but booted with the signed kernel (with the required security settings) and the EAC service enabled.
+4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L200)) to restart straight into it.
 
 5. Once in the entry, protected games should launch with a compatible launcher (e.g. using [Heroic Games Launcher](https://search.nixos.org/packages#show=heroic) or [Epic Games Launcher](https://search.nixos.org/packages#show=epic-games-launcher) from Nixpkgs).
 
@@ -52,7 +50,11 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 
 ### How It Boots
 
-EAC v2 checks the entire boot chain, not just the kernel, so the bootloader has to be CachyOS-signed too. CachyOS doesn't sign Limine, but does sign systemd-boot. Chainloading it from Limine doesn't work, since Limine would still be part of the chain. So the EAC boot entry instead restarts your computer straight into systemd-boot (through its own firmware boot entry), which then starts the EAC kernel.
+The EAC entry is your same system, but on CachyOS's signed kernel with the required parameters, and has the EAC service enabled. Any of your own parameters that conflict with ones EAC v2 checks for are left out of the EAC entry. Kernel modules from `boot.extraModulePackages` are also left out since they aren't CachyOS-signed, and the EAC kernel refuses to load unsigned modules.
+
+EAC v2 also requires Secure Boot with a key Epic trusts, which is why CachyOS's key has to be enrolled. Your own `sbctl` keys are what allow it to be added, and they sign the Limine binary on every rebuild (`boot.loader.limine.secureBoot.enable`) so you can keep booting your regular entry with Secure Boot on. If you don't have any, the module turns on `boot.loader.limine.secureBoot.autoGenerateKeys` to create them.
+
+It also checks the entire boot chain, so the bootloader has to be CachyOS-signed too. CachyOS doesn't sign Limine, but does sign systemd-boot. Chainloading it from Limine doesn't work, since Limine would still be part of the chain. So the EAC boot entry instead restarts your computer straight into systemd-boot through its own firmware boot entry, which then starts the EAC kernel.
 
 ## Options
 
