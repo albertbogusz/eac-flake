@@ -79,8 +79,12 @@ let
     efibootmgr | sed -n 's/^Boot\(....\)\*\? ${label}\t.*/\1/p'
   '';
 
+  caFile = "/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der";
+
   installCA = ''
-    install -Dm644 ${eacPackages.cachyos-eac-signing-key}/cachyos-eac-ca.der /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der
+    # only needed while enrolling, so it isn't left behind if the module is removed
+    trap 'rm -f ${caFile}' EXIT
+    install -Dm644 ${eacPackages.cachyos-eac-signing-key}/cachyos-eac-ca.der ${caFile}
 
     # kernel marks these immutable on every boot and sbctl refuses to enroll until they aren't
     # some may not exist (e.g. no PK in Setup Mode), sbctl's own check catches any real failure
@@ -240,7 +244,7 @@ in
               if [ "''${1:-}" = enroll-keys ]; then
                 ${installCA}
               fi
-              exec sbctl "$@"
+              sbctl "$@"
             '';
           };
 
