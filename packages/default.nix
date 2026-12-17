@@ -27,7 +27,6 @@ in
 rec {
   easyanticheat-eos = package "easyanticheat-eos";
   cachyos-eac-signing-key = package "cachyos-eac-signing-key";
-  systemd-boot-cachyos-eac-bin = package "systemd-boot-cachyos-eac-bin";
 
   linux-cachyos-eac-bin = kernel "linux-cachyos-eac-bin";
   linuxPackages_cachyos-eac = linuxPackagesFor linux-cachyos-eac-bin;

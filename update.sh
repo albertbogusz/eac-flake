@@ -68,7 +68,6 @@ easyanticheat() {
     cachyos x86_64_v4/cachyos-znver4 linux-cachyos-eac linux-cachyos-eac-znver4-bin
     cachyos x86_64_v4/cachyos-znver4 linux-cachyos-eac-headers linux-cachyos-eac-znver4-bin-headers
     cachyos x86_64/cachyos cachyos-eac-signing-key
-    cachyos x86_64/cachyos systemd-boot-cachyos-signed systemd-boot-cachyos-eac-bin
 } | jq -s -S add >"$tmp/sources.json"
 
 # prints what changed, which the workflow uses as the commit message
