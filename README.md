@@ -22,8 +22,7 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
    {
      imports = [ inputs.eac-flake.nixosModules.default ];
 
-     # or use `nixpkgs.config.allowUnfree`
-     nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "easyanticheat-eos";
+     nixpkgs.config.allowUnfreePackages = [ "easyanticheat-eos" ];
 
      boot.eac.enable = true;
    }
@@ -89,7 +88,7 @@ The overlay is optional and not needed for the module options to work.
 
 ## Uninstalling
 
-1. Remove the module import and its options (`boot.eac`, `services.easyanticheat-eos`), plus the `allowUnfreePredicate` and overlay if you added them only for this flake.
+1. Remove the module import and its options (`boot.eac`, `services.easyanticheat-eos`), plus the `nixpkgs.config.allowUnfreePackages` and overlay if you added them only for this flake.
 2. Rebuild and switch from your normal entry. If you're in the EAC entry, use `nixos-rebuild boot` and reboot into your normal entry instead.
 3. Clean up by hand what the module left behind:
    - Remove `/var/lib/easyanticheat_eos/`.
