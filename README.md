@@ -88,13 +88,16 @@ The overlay is optional and not needed for the module options to work.
 
 ## Uninstalling
 
-1. Remove the module import and its options (`boot.eac`, `services.easyanticheat-eos`), plus the `nixpkgs.config.allowUnfreePackages` and overlay if you added them only for this flake.
-2. Rebuild and switch from your normal entry. If you're in the EAC entry, use `nixos-rebuild boot` and reboot into your normal entry instead.
+1. Remove the flake input, module import and its options.
+
+2. Rebuild and switch from your normal boot entry. If in the EAC entry, use `nixos-rebuild boot` and reboot into your normal entry instead.
+
 3. Clean up by hand what the module left behind:
    - Remove `/var/lib/easyanticheat_eos/`.
-   - Delete the `NixOS (EAC)` firmware boot entry: find its number with `efibootmgr`, then run `sudo efibootmgr -b XXXX -B` (e.g. `-b 0005`). Or use your firmware settings.
-   - Remove `EFI/nixos-eac/` and `loader/entries/eac.conf` from your EFI partition, and `loader/loader.conf` unless you also use systemd-boot.
-   - If you enrolled keys, remove `/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der` so later `sbctl enroll-keys --custom` runs don't enroll it again. This doesn't remove the certificate from your firmware; do that through your firmware's key management if you want. Don't delete your own sbctl keys or clear all Secure Boot keys.
+   - If you used boot entry generation:
+     - Delete the `NixOS (EAC)` firmware boot entry with `sudo efibootmgr -b XXXX -B`, where `XXXX` is its number as shown by `efibootmgr`.
+     - If no other systemd-boot install shares your EFI partition, remove `loader/`. Otherwise, remove just `loader/entries/eac.conf`.
+     - Remove `/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der` so later `sbctl enroll-keys --custom` runs don't re-enroll the key. The certificate stays in your firmware, which is harmless, but it is fine to delete it in your firmware settings.
 
 ## Updating
 
