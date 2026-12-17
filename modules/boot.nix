@@ -89,7 +89,7 @@ let
 in
 {
   options.boot.eac = {
-    enable = lib.mkEnableOption "a separate boot entry for Easy Anti-Cheat Linux v2: this system on CachyOS's signed EAC kernel, booted through CachyOS's signed systemd-boot, with the service and Epic's kernel parameters";
+    enable = lib.mkEnableOption "a separate boot entry for Easy Anti-Cheat Linux v2: this system on CachyOS's signed EAC kernel with required kernel parameters, booted directly by the firmware, with the service enabled";
 
     kernel = lib.mkOption {
       type = lib.types.enum [
@@ -215,6 +215,12 @@ in
         })
       ];
 
+      # the entry's init= reaches the EAC system through this, via the system profile NixOS keeps up to date,
+      # so the entry only changes when the kernel params do and nothing is left behind once the module is removed
+      system.systemBuilderCommands = ''
+        ln -s ${eacSystem.config.system.build.toplevel} $out/eac-system
+      '';
+
       boot.loader.limine = {
         secureBoot = {
           # bootloader installer fails without keys
@@ -243,31 +249,14 @@ in
             ++ [ "--custom" ];
 
           # already signed by CachyOS, and EAC rejects a second signature
-          signAdditionalFiles.skip = [
-            "limine/eac/systemd-bootx64.efi"
-            "limine/eac/bzImage.efi"
-          ];
+          signAdditionalFiles.skip = [ "limine/eac/bzImage.efi" ];
         };
 
-        additionalFiles =
-          let
-            toplevel = eacSystem.config.system.build.toplevel;
-            entry = "eac.conf";
-          in
-          {
-            # under limine/ so Limine's installer deletes them if module gets dropped
-            "limine/eac/bzImage.efi" = "${toplevel}/kernel";
-            "limine/eac/initrd.efi" = "${toplevel}/initrd";
-            "limine/eac/systemd-bootx64.efi" =
-              "${eacPackages.systemd-boot-cachyos-eac-bin}/systemd-bootx64.efi";
-
-            "loader/entries/${entry}" = pkgs.writeText entry ''
-              title ${label}
-              linux /limine/eac/bzImage.efi
-              initrd /limine/eac/initrd.efi
-              options init=${toplevel}/init ${toString eacSystem.config.boot.kernelParams}
-            '';
-          };
+        # under limine/ so Limine's installer deletes them if module gets dropped
+        additionalFiles = {
+          "limine/eac/bzImage.efi" = "${eacSystem.config.system.build.toplevel}/kernel";
+          "limine/eac/initrd.efi" = "${eacSystem.config.system.build.toplevel}/initrd";
+        };
 
         # mirrors the comment Limine's installer writes (minus the generation and build time)
         extraEntries =
@@ -295,16 +284,33 @@ in
               # no efivars, e.g. nixos-install in a chroot
               [ -d /sys/firmware/efi/efivars ] || exit 0
 
-              if [ -z "$(${bootNum})" ]; then
+              loader='\limine\eac\bzImage.efi'
+
+              cmdline=${
+                lib.escapeShellArg [
+                  ''initrd=\limine\eac\initrd.efi''
+                  "init=/nix/var/nix/profiles/system/eac-system/init"
+                  eacSystem.config.boot.kernelParams
+                ]
+              }
+
+              nums=$(${bootNum})
+              # entry holds cmdline, so recreate it unless it ends with exactly the new loader and cmdline
+              if [[ -z $nums || $nums == *$'\n'* || $(efibootmgr --unicode | sed -n "/^Boot$nums/p") != *"$loader$cmdline" ]]; then
+                # delete old entry and any duplicates
+                for num in $nums; do
+                  efibootmgr --quiet --bootnum "$num" --delete-bootnum
+                done
+
                 part=$(findmnt -no SOURCE ${config.boot.loader.efi.efiSysMountPoint})
                 efibootmgr --quiet --create-only \
                   --disk "/dev/$(lsblk -no PKNAME "$part")" \
                   --part "$(lsblk -no PARTN "$part")" \
-                  --label '${label}' --loader '\limine\eac\systemd-bootx64.efi'
+                  --label '${label}' --loader "$loader" --unicode "$cmdline"
               fi
-
-              # Limine's efi_boot_entry only looks in BootOrder; go last so Limine stays first
               num=$(${bootNum})
+
+              # Limine's efi_boot_entry only looks in BootOrder, append so Limine stays the default
               order=$(efibootmgr | sed -n 's/^BootOrder: //p')
               if [[ ",$order," != *",$num,"* ]]; then
                 efibootmgr --quiet --bootorder "$order,$num"
