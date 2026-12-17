@@ -30,7 +30,7 @@
               coreutils
               curl
               gawk
-              gnused
+              gnugrep
               gnutar
               jq
               zstd
