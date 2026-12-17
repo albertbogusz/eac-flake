@@ -270,12 +270,6 @@ in
               initrd /limine/eac/initrd.efi
               options init=${toplevel}/init ${toString eacSystem.config.boot.kernelParams}
             '';
-
-            "loader/loader.conf" = pkgs.writeText "loader.conf" ''
-              default ${entry}
-              timeout 0
-              editor no
-            '';
           };
 
         # mirrors the comment Limine's installer writes (minus the generation and build time)
