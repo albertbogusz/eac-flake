@@ -76,9 +76,7 @@ let
   label = "NixOS (EAC)";
 
   bootNum = ''
-    boot_num() {
-      efibootmgr | sed -n 's/^Boot\(....\)\*\? ${label}\t.*/\1/p'
-    }
+    efibootmgr | sed -n 's/^Boot\(....\)\*\? ${label}\t.*/\1/p'
   '';
 
   installCA = ''
@@ -148,8 +146,7 @@ in
           ];
 
           text = ''
-            ${bootNum}
-            num=$(boot_num)
+            num=$(${bootNum})
             [ -n "$num" ] || { echo "no '${label}' firmware entry" >&2; exit 1; }
             efibootmgr --quiet --bootnext "$num"
             systemctl reboot
@@ -298,9 +295,7 @@ in
               # no efivars, e.g. nixos-install in a chroot
               [ -d /sys/firmware/efi/efivars ] || exit 0
 
-              ${bootNum}
-
-              if [ -z "$(boot_num)" ]; then
+              if [ -z "$(${bootNum})" ]; then
                 part=$(findmnt -no SOURCE ${config.boot.loader.efi.efiSysMountPoint})
                 efibootmgr --quiet --create-only \
                   --disk "/dev/$(lsblk -no PKNAME "$part")" \
@@ -309,7 +304,7 @@ in
               fi
 
               # Limine's efi_boot_entry only looks in BootOrder; go last so Limine stays first
-              num=$(boot_num)
+              num=$(${bootNum})
               order=$(efibootmgr | sed -n 's/^BootOrder: //p')
               if [[ ",$order," != *",$num,"* ]]; then
                 efibootmgr --quiet --bootorder "$order,$num"
