@@ -56,8 +56,6 @@ easyanticheat() {
     entry easyanticheat-eos "$version" "$sha256" "$epic"
 }
 
-old=$(jq -c . sources.json 2>/dev/null || echo '{}')
-
 # pipefail stops the script before mv if any entry fails
 {
     easyanticheat
@@ -73,11 +71,11 @@ old=$(jq -c . sources.json 2>/dev/null || echo '{}')
     cachyos x86_64/cachyos systemd-boot-cachyos-signed systemd-boot-cachyos-eac-bin
 } | jq -s -S add >"$tmp/sources.json"
 
-mv "$tmp/sources.json" sources.json
-
 # prints what changed, which the workflow uses as the commit message
-jq -r --argjson old "$old" '
-    to_entries[]
-    | select($old[.key] != .value)
-    | "\(.key): \($old[.key].version // "new") -> \(.value.version)"
-' sources.json
+jq -rn --argjson old "$(jq -c . sources.json 2>/dev/null || echo '{}')" --argjson new "$(<"$tmp/sources.json")" '
+    $old + $new | keys[]
+    | select($old[.] != $new[.])
+    | "\(.): \($old[.].version // "new") -> \($new[.].version // "removed")"
+'
+
+mv "$tmp/sources.json" sources.json
