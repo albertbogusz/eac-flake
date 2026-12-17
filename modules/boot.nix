@@ -247,8 +247,8 @@ in
 
           # already signed by CachyOS, and EAC rejects a second signature
           signAdditionalFiles.skip = [
-            "EFI/nixos-eac/systemd-bootx64.efi"
-            "EFI/nixos-eac/bzImage.efi"
+            "limine/eac/systemd-bootx64.efi"
+            "limine/eac/bzImage.efi"
           ];
         };
 
@@ -258,15 +258,16 @@ in
             entry = "eac.conf";
           in
           {
-            "EFI/nixos-eac/bzImage.efi" = "${toplevel}/kernel";
-            "EFI/nixos-eac/initrd.efi" = "${toplevel}/initrd";
-            "EFI/nixos-eac/systemd-bootx64.efi" =
+            # under limine/ so Limine's installer deletes them if module gets dropped
+            "limine/eac/bzImage.efi" = "${toplevel}/kernel";
+            "limine/eac/initrd.efi" = "${toplevel}/initrd";
+            "limine/eac/systemd-bootx64.efi" =
               "${eacPackages.systemd-boot-cachyos-eac-bin}/systemd-bootx64.efi";
 
             "loader/entries/${entry}" = pkgs.writeText entry ''
               title ${label}
-              linux /EFI/nixos-eac/bzImage.efi
-              initrd /EFI/nixos-eac/initrd.efi
+              linux /limine/eac/bzImage.efi
+              initrd /limine/eac/initrd.efi
               options init=${toplevel}/init ${toString eacSystem.config.boot.kernelParams}
             '';
 
@@ -310,7 +311,7 @@ in
                 efibootmgr --quiet --create-only \
                   --disk "/dev/$(lsblk -no PKNAME "$part")" \
                   --part "$(lsblk -no PARTN "$part")" \
-                  --label '${label}' --loader '\EFI\nixos-eac\systemd-bootx64.efi'
+                  --label '${label}' --loader '\limine\eac\systemd-bootx64.efi'
               fi
 
               # Limine's efi_boot_entry only looks in BootOrder; go last so Limine stays first
