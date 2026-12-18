@@ -16,22 +16,22 @@
     "version": "0.1.7"
   },
   "linux-cachyos-eac-bin": {
-    "sha256": "1f016955f3064d6d2e8bc29260feb6a6cee15c05cea8656a935b7590d34d4cc3",
+    "sha256": "25a8218e41ae5ce4d1cd1cc3e86bec1e3da61086f111ff2e753341b940718c7b",
     "urls": [
-      "https://cdn77.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-3-x86_64.pkg.tar.zst",
-      "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-3-x86_64.pkg.tar.zst",
-      "https://archive.cachyos.org/archive/cachyos/linux-cachyos-eac-7.3.7-3-x86_64.pkg.tar.zst"
+      "https://cdn77.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.9-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.9-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos/linux-cachyos-eac-7.3.9-1-x86_64.pkg.tar.zst"
     ],
-    "version": "7.3.7-3"
+    "version": "7.3.9-1"
   },
   "linux-cachyos-eac-bin-headers": {
-    "sha256": "b62e3b3bd60d5dc276368f59e8507a18a9c74589b721df877fc88f1fe9dbc85f",
+    "sha256": "3b1d0798996a782f729ba701cbe174920218cb5a04e59486f28b83772fd4be8c",
     "urls": [
-      "https://cdn77.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.7-3-x86_64.pkg.tar.zst",
-      "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.7-3-x86_64.pkg.tar.zst",
-      "https://archive.cachyos.org/archive/cachyos/linux-cachyos-eac-headers-7.3.7-3-x86_64.pkg.tar.zst"
+      "https://cdn77.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.9-1-x86_64.pkg.tar.zst",
+      "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.9-1-x86_64.pkg.tar.zst",
+      "https://archive.cachyos.org/archive/cachyos/linux-cachyos-eac-headers-7.3.9-1-x86_64.pkg.tar.zst"
     ],
-    "version": "7.3.7-3"
+    "version": "7.3.9-1"
   },
   "linux-cachyos-eac-x86_64-v3-bin": {
     "sha256": "c6c5f6f34f2e1f4e6f18294349bf16eeaffed81b40ae9bc43e734fa85226f226",
@@ -86,14 +86,5 @@
       "https://archive.cachyos.org/archive/cachyos-znver4/linux-cachyos-eac-headers-7.3.9-1-x86_64.pkg.tar.zst"
     ],
     "version": "7.3.9-1"
-  },
-  "systemd-boot-cachyos-eac-bin": {
-    "sha256": "5553a8bf9a99c9d92414414e9914fb035608aebf009c379af0d367257aadfca6",
-    "urls": [
-      "https://cdn77.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst",
-      "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst",
-      "https://archive.cachyos.org/archive/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst"
-    ],
-    "version": "262.2_1-1"
   }
 }
