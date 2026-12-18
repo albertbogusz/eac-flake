@@ -1,6 +1,6 @@
 # EAC Flake
 
-Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2) games using [CachyOS](https://cachyos.org)'s signed kernel and bootloader.
+Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2) games using [CachyOS](https://cachyos.org)'s signed kernel.
 
 ## Usage
 
@@ -36,9 +36,9 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 
    - **No `sbctl` keys yet** (`/var/lib/sbctl/keys` doesn't exist): To enroll during the first rebuild, set `boot.loader.limine.secureBoot.autoEnrollKeys.enable = true` and put your firmware into **Setup Mode** before rebuilding. Your keys are enrolled alongside Microsoft's, your hardware maker's, and CachyOS's. This is only tried once and a failure doesn't stop the rebuild, so watch the rebuild output for `sbctl` errors. Then reboot and check that `sbctl status` shows "Setup Mode" as "Disabled". If it didn't work, use the option below.
 
-   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L182)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
+   - **Otherwise** (you skipped auto-enroll, it failed, or you already have keys): After rebuilding, run `sudo eac-enroll-keys` ([installed by this flake](modules/boot.nix#L183)). If your keys are already enrolled in the firmware, it only adds CachyOS's key. If the first rebuild created your keys and they weren't auto-enrolled, put your firmware into **Setup Mode** before running it.
 
-4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L142)) to restart straight into it.
+4. Either reboot and pick the "NixOS (EAC)" entry in the boot menu, or run `sudo eac-reboot` ([installed by this flake](modules/boot.nix#L144)) to restart straight into it.
 
 5. Once in the entry, protected games should launch with a compatible launcher (e.g. using [Heroic Games Launcher](https://search.nixos.org/packages#show=heroic) or [Epic Games Launcher](https://search.nixos.org/packages#show=epic-games-launcher) from Nixpkgs).
 
@@ -47,13 +47,24 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 > - You can't rebuild and switch while booted into the EAC entry. Either boot in your normal entry and rebuild or use `nixos-rebuild boot` within the EAC entry and run `sudo eac-reboot` to come back to the updated EAC entry (a plain reboot goes to Limine).
 > - The EAC service (`easyanticheat_eos.socket` and `easyanticheat_eos.service`) only runs in the EAC boot entry and not in your regular boot. The service only starts when a game connects. Before starting, it records the uid of users who can run protected games in `/var/lib/easyanticheat_eos/authorizedusers/`.
 
-### How It Boots
+## How It Boots
 
-The EAC entry is your same system, but on CachyOS's signed kernel with the required parameters, and has the EAC service enabled. Any of your own parameters that conflict with ones EAC v2 checks for are left out of the EAC entry. Kernel modules from `boot.extraModulePackages` are also left out since they aren't CachyOS-signed, and the EAC kernel refuses to load unsigned modules.
+EAC Linux v2 currently only lets games launch if:
 
-EAC v2 also requires Secure Boot with a key Epic trusts, which is why CachyOS's key has to be enrolled. Your own `sbctl` keys are what allow it to be added, and they sign the Limine binary on every rebuild (`boot.loader.limine.secureBoot.enable`) so you can keep booting your regular entry with Secure Boot on. If you don't have any, the module turns on `boot.loader.limine.secureBoot.autoGenerateKeys` to create them.
+1. The kernel and any modules it loads are signed by a key Epic trusts
+2. The system has a TPM 2.0
+3. Secure Boot is on, with only keys Epic trusts used to boot
+4. Every step of the boot is recorded in the TPM (measured boot)
+5. The IOMMU is on without passthrough
+6. The kernel runs in lockdown integrity mode
+7. `kexec` is disabled
+8. The BPF LSM is active
 
-It also checks the entire boot chain, so the bootloader has to be CachyOS-signed too. CachyOS doesn't sign Limine, but does sign systemd-boot. Chainloading it from Limine doesn't work, since Limine would still be part of the chain. So the EAC boot entry instead restarts your computer straight into systemd-boot through its own firmware boot entry, which then starts the EAC kernel.
+The EAC entry is your same system, set up to meet these requirements, with the EAC service enabled. It runs the CachyOS-signed EAC kernel without the inherited out-of-tree kernel modules (`boot.extraModulePackages`). Nixpkgs builds them unsigned, so the EAC kernel couldn't load them anyway, and leaving them out avoids building them again for a kernel they may not support. The required kernel parameters are added, and any of your own that conflict with them (like `iommu=pt`) are omitted.
+
+For Secure Boot to accept the kernel, CachyOS's key has to be enrolled. Your own `sbctl` keys are what allow it to be added, since the firmware only accepts changes to its keys signed by an enrolled key. They also sign the Limine binary on every rebuild (`boot.loader.limine.secureBoot.enable`) so you can keep booting your regular entry with Secure Boot on. If you don't have any keys, the module enables `boot.loader.limine.secureBoot.autoGenerateKeys` to create them.
+
+For the boot to count, every step has to be signed with a key Epic trusts, but Limine is signed with your own `sbctl` key. Chainloading another bootloader from Limine would still leave Limine at the start of the chain, so instead the EAC entry reboots into its own firmware entry, which starts the EAC kernel directly with no bootloader in between. The firmware entry also holds the kernel command line, so the module updates it whenever your kernel parameters change.
 
 ## Options
 
@@ -95,9 +106,8 @@ The overlay is optional and not needed for the module options to work.
 3. Clean up by hand what the module left behind:
    - Remove `/var/lib/easyanticheat_eos/`.
    - If you used boot entry generation:
-     - Delete the `NixOS (EAC)` firmware boot entry with `sudo efibootmgr -b XXXX -B`, where `XXXX` is its number as shown by `efibootmgr`.
-     - If no other systemd-boot install shares your EFI partition, remove `loader/`. Otherwise, remove just `loader/entries/eac.conf`.
-     - Remove `/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der` so later `sbctl enroll-keys --custom` runs don't re-enroll the key. The certificate stays in your firmware, which is harmless, but it is fine to delete it in your firmware settings.
+     - Delete the "NixOS (EAC)" boot entry with `sudo efibootmgr -b XXXX -B` (e.g. from `nix shell nixpkgs#efibootmgr`), where `XXXX` is its number as shown by `efibootmgr`.
+     - Optionally, remove the "CachyOS EAC CA" certificate from your firmware, either in its settings if allowed, or with the `sbctl` CLI.
 
 ## Updating
 
