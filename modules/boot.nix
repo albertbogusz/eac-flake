@@ -3,7 +3,6 @@
   extendModules,
   lib,
   eacPackages,
-  options,
   pkgs,
   ...
 }:
@@ -211,7 +210,9 @@ in
             ${installCA}
 
             if $setup_mode; then
-              sbctl enroll-keys --microsoft --firmware-builtin --custom "$@"
+              sbctl enroll-keys \
+                ${lib.escapeShellArgs config.boot.loader.limine.secureBoot.autoEnrollKeys.extraArgs} \
+                --custom "$@"
             else
               sbctl enroll-keys --append --partial db --custom "$@"
             fi
@@ -243,14 +244,12 @@ in
             text = ''
               if [ "''${1:-}" = enroll-keys ]; then
                 ${installCA}
+                sbctl "$@" --custom
+              else
+                sbctl "$@"
               fi
-              sbctl "$@"
             '';
           };
-
-          autoEnrollKeys.extraArgs =
-            options.boot.loader.limine.secureBoot.autoEnrollKeys.extraArgs.default
-            ++ [ "--custom" ];
 
           # already signed by CachyOS, and EAC rejects a second signature
           signAdditionalFiles.skip = [ "limine/eac/bzImage.efi" ];
