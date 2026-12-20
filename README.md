@@ -11,7 +11,7 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 
    ```nix
    eac-flake = {
-     url = "git+https://codeberg.org/bogusz/eac-flake?shallow=1";
+     url = "github:albertbogusz/eac-flake";
      inputs.nixpkgs.follows = "nixpkgs";
    };
    ```
