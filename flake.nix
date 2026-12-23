@@ -18,26 +18,30 @@
       overlays.default = final: _: import ./packages final;
       formatter.${system} = pkgs.nixfmt-tree;
 
-      apps.${system}.update = {
-        type = "app";
-        meta.description = "Repins sources.json to what Epic and CachyOS currently serve";
+      apps.${system} = rec {
+        default = update;
 
-        program = lib.getExe (
-          pkgs.writeShellApplication {
-            name = "update";
-            runtimeInputs = with pkgs; [
-              binutils
-              coreutils
-              curl
-              gawk
-              gnugrep
-              gnutar
-              jq
-              zstd
-            ];
-            text = builtins.readFile ./update.sh;
-          }
-        );
+        update = {
+          type = "app";
+          meta.description = "Repins sources.json to what Epic and CachyOS currently serve";
+
+          program = lib.getExe (
+            pkgs.writeShellApplication {
+              name = "update";
+              runtimeInputs = with pkgs; [
+                binutils
+                coreutils
+                curl
+                gawk
+                gnugrep
+                gnutar
+                jq
+                zstd
+              ];
+              text = builtins.readFile ./update.sh;
+            }
+          );
+        };
       };
     };
 }
