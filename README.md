@@ -5,7 +5,7 @@ Provides [NixOS](https://nixos.org) options to play [Easy Anti-Cheat Linux v2](h
 ## Usage
 
 > [!WARNING]
-> Nix stable doesn't support Git's SHA-256 object format yet ([#9980](https://github.com/NixOS/nix/issues/9980)), which this repo uses. Set [`nix.package`](https://search.nixos.org/options?channel=unstable&query=nix.package#show=option:nix.package) to [`nixVersions.git`](https://search.nixos.org/packages#show=nixVersions.git) or [`lixPackageSets.git.lix`](https://search.nixos.org/packages#show=lixPackageSets.git.lix) and rebuilding before continuing.
+> Nix stable doesn't support Git's SHA-256 object format yet ([#9980](https://github.com/NixOS/nix/issues/9980)), which this repo uses. Set [`nix.package`](https://search.nixos.org/options?channel=unstable&query=nix.package#show=option:nix.package) to [`nixVersions.git`](https://search.nixos.org/packages?channel=unstable#show=nixVersions.git) or [`lixPackageSets.git.lix`](https://search.nixos.org/packages?channel=unstable#show=lixPackageSets.git.lix) and rebuilding before continuing.
 
 1. Add this flake to your `inputs`:
 
