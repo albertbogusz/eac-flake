@@ -7,8 +7,16 @@ on:
 
 jobs:
   update:
-    runs-on: codeberg-tiny
+    runs-on: albert-server
+    container:
+      image: docker.io/library/node:26-trixie
+
     steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends jq zstd
+
       - name: Checkout
         uses: https://data.forgejo.org/actions/checkout@v7
 
