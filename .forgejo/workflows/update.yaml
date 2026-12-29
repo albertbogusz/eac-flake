@@ -12,15 +12,15 @@ jobs:
       image: docker.io/library/node:26-trixie
 
     steps:
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@v7
+
       - name: Install dependencies
         run: |
           apt-get update
           apt-get install -y --no-install-recommends jq zstd
 
-      - name: Checkout
-        uses: https://data.forgejo.org/actions/checkout@v7
-
-      - name: Repin Epic's and CachyOS's binaries
+      - name: Repin binaries
         run: |
           set -o pipefail
           bash update.sh | tee "$RUNNER_TEMP/changes"
