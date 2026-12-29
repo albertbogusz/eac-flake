@@ -24,7 +24,7 @@ jobs:
         id: repin
         run: |
           changes=$(bash update.sh)
-          echo "$changes"
+          echo "${changes:-No changes}"
           printf 'changes<<EOF\n%s\nEOF\n' "$changes" >> "$FORGEJO_OUTPUT"
 
       - name: Commit
