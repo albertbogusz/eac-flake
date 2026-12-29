@@ -21,20 +21,22 @@ jobs:
           apt-get install -y --no-install-recommends jq zstd
 
       - name: Repin binaries
+        id: repin
         run: |
-          set -o pipefail
-          bash update.sh | tee "$RUNNER_TEMP/changes"
+          changes=$(bash update.sh)
+          echo "$changes"
+          printf 'changes<<EOF\n%s\nEOF\n' "$changes" >> "$FORGEJO_OUTPUT"
 
       - name: Commit
+        if: steps.repin.outputs.changes != ''
         env:
           PGP_PRIVATE_KEY: ${{ secrets.PGP_PRIVATE_KEY }}
+          CHANGES: ${{ steps.repin.outputs.changes }}
         run: |
-          git add sources.json
-          git diff --staged --quiet && exit 0
+          echo "$PGP_PRIVATE_KEY" | gpg --batch --import
           git config user.name "Albert Bogusz [bot]"
           git config user.email "bot@bogusz.co.uk"
-          echo "$PGP_PRIVATE_KEY" | gpg --batch --import
-          git config user.signingkey 17B0E0189EE8964FF6AE0C2F39BC6A95E4325482!
-          git config commit.gpgsign true
-          git commit -m "sources: Update" -m "$(cat "$RUNNER_TEMP/changes")"
+          git config user.signingkey '17B0E0189EE8964FF6AE0C2F39BC6A95E4325482!'
+          git add sources.json
+          git commit --gpg-sign -m "sources: Update" -m "$CHANGES"
           git push
