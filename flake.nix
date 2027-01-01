@@ -23,7 +23,7 @@
 
         update = {
           type = "app";
-          meta.description = "Repins sources.json to what Epic and CachyOS currently serve";
+          meta.description = "Repins sources.json";
 
           program = lib.getExe (
             pkgs.writeShellApplication {
